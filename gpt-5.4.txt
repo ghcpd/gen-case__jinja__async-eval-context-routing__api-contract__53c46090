@@ -1,0 +1,2183 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `468ee4db-7e00-4a4b-ba7b-41ae87f3b46a`  
+> - **Started:** 4/22/2026, 5:22:55 AM  
+> - **Duration:** 4m 42s  
+> - **Exported:** 4/22/2026, 5:27:37 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4bda237a.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4bda237a.txt.**
+
+/tmp/prompt_4bda237a.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/jinja
+7. - Local repo: /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo  (read & edit files here)
+8. - Docker container: bugbash-6c49c5e3  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After pulling the latest changes, templates that use the `join` filter with the `attribute` option started crashing when running in async mode. Everything was working before the update.
+12. 
+13. Minimal example:
+14. 
+15. ```python
+16. from jinja2 import Environment
+17. 
+18. env = Environment(enable_async=True)
+19. tmpl = env.from_string("{{ users|join(', ', attribute='name') }}")
+20. result = tmpl.render(users=[{"name": "Alice"}, {"name": "Bob"}])
+21. # AttributeError: 'list' object has no attribute 'environment'
+22. ```
+23. 
+24. If I remove `enable_async=True`, it works fine. If I use `join` without the `attribute` option, it also works. So it's specifically the combination of async rendering and the `attribute` argument to `join` that breaks.
+25. 
+26. I'm using this heavily inside `groupby` loops in my templates, like:
+27. 
+28. ```
+29. {% for group in items|groupby("category") %}
+30. {{ group.grouper }}: {{ group.list|join(", ", attribute="title") }}
+31. {% endfor %}
+32. ```
+33. 
+34. All of these templates broke at the same time. The error message about a list object not having an 'environment' attribute is very confusing — I don't understand where a list is being used as some kind of environment object. It's almost like the arguments are getting mixed up somewhere internally.
+35. 
+36. Could this be a Python version issue? I'm on Python 3.10 and I remember reading that there were some changes to how coroutines and async generators work in recent releases. Or maybe it's a problem with the markupsafe dependency? I updated that at the same time.
+37. 
+38. This is blocking my deployment — I rely on async mode for performance in my web app and a lot of my templates use this join-with-attribute pattern.
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-6c49c5e3 bash -c "cd /repo && pip install -e '.[dev]'"
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-6c49c5e3 bash -c "cd /repo && python3 -m pytest tests/test_async_filters.py::test_attribute_map[<lambda>0] tests/test_async_filters.py::test_attribute_map[<lambda>1] tests/test_async_filters.py::test_bool_reject[<lambda>0] tests/test_async_filters.py::test_bool_reject[<lambda>1] tests/test_async_filters.py::test_bool_select[<lambda>0] tests/test_async_filters.py::test_bool_select[<lambda>1] tests/test_async_filters.py::test_groupby_case[False-a: 1, 3\nb: 2\n] tests/test_async_filters.py::test_groupby_case[True-A: 3\na: 1\nb: 2\n] tests/test_async_filters.py::test_join_attribute[<lambda>0] tests/test_async_filters.py::test_join_attribute[<lambda>1] tests/test_async_filters.py::test_join_env_int[<lambda>0] tests/test_async_filters.py::test_join_env_int[<lambda>1] tests/test_async_filters.py::test_join_string_list[<lambda>0] tests/test_async_filters.py::test_join_string_list[<lambda>1] tests/test_async_filters.py::test_simple_reject[<lambda>0] tests/test_async_filters.py::test_simple_reject[<lambda>1] tests/test_async_filters.py::test_simple_select[<lambda>0] tests/test_async_filters.py::test_simple_select[<lambda>1] tests/test_async_filters.py::test_simple_select_attr[<lambda>0] tests/test_async_filters.py::test_simple_select_attr[<lambda>1] tests/test_core_tags.py::TestMacros::test_varargs tests/test_ext.py::TestExtensions::test_do tests/test_filters.py::TestFilter::test_attribute_map tests/test_filters.py::TestFilter::test_bool_reject tests/test_filters.py::TestFilter::test_bool_select tests/test_filters.py::TestFilter::test_func_reject_attr tests/test_filters.py::TestFilter::test_func_select_attr tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n] tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n] tests/test_filters.py::TestFilter::test_groupby_default tests/test_filters.py::TestFilter::test_join tests/test_filters.py::TestFilter::test_join_attribute tests/test_filters.py::TestFilter::test_map_default tests/test_filters.py::TestFilter::test_reverse tests/test_filters.py::TestFilter::test_simple_reject tests/test_filters.py::TestFilter::test_simple_reject_attr tests/test_filters.py::TestFilter::test_simple_select tests/test_filters.py::TestFilter::test_simple_select_attr tests/test_filters.py::TestFilter::test_sort4 tests/test_filters.py::TestFilter::test_sort5 tests/test_filters.py::TestFilter::test_sort6 tests/test_filters.py::TestFilter::test_sort7 tests/test_filters.py::TestFilter::test_sort8 tests/test_filters.py::TestFilter::test_unique_attribute -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-6c49c5e3 bash -c "cd /repo && python3 -m pytest tests/test_async_filters.py::test_attribute_map[<lambda>0] tests/test_async_filters.py::test_attribute_map[<lambda>1] tests/test_async_filters.py::test_bool_reject[<lambda>0] tests/test_async_filters.py::test_bool_reject[<lambda>1] tests/test_async_filters.py::test_bool_select[<lambda>0] tests/test_async_filters.py::test_bool_select[<lambda>1] tests/test_async_filters.py::test_groupby_case[False-a: 1, 3\nb: 2\n] tests/test_async_filters.py::test_groupby_case[True-A: 3\na: 1\nb: 2\n] tests/test_async_filters.py::test_join_attribute[<lambda>0] tests/test_async_filters.py::test_join_attribute[<lambda>1] tests/test_async_filters.py::test_join_env_int[<lambda>0] tests/test_async_filters.py::test_join_env_int[<lambda>1] tests/test_async_filters.py::test_join_string_list[<lambda>0] tests/test_async_filters.py::test_join_string_list[<lambda>1] tests/test_async_filters.py::test_simple_reject[<lambda>0] tests/test_async_filters.py::test_simple_reject[<lambda>1] tests/test_async_filters.py::test_simple_select[<lambda>0] tests/test_async_filters.py::test_simple_select[<lambda>1] tests/test_async_filters.py::test_simple_select_attr[<lambda>0] tests/test_async_filters.py::test_simple_select_attr[<lambda>1] tests/test_core_tags.py::TestMacros::test_varargs tests/test_ext.py::TestExtensions::test_do tests/test_filters.py::TestFilter::test_attribute_map tests/test_filters.py::TestFilter::test_bool_reject tests/test_filters.py::TestFilter::test_bool_select tests/test_filters.py::TestFilter::test_func_reject_attr tests/test_filters.py::TestFilter::test_func_select_attr tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n] tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n] tests/test_filters.py::TestFilter::test_groupby_default tests/test_filters.py::TestFilter::test_join tests/test_filters.py::TestFilter::test_join_attribute tests/test_filters.py::TestFilter::test_map_default tests/test_filters.py::TestFilter::test_reverse tests/test_filters.py::TestFilter::test_simple_reject tests/test_filters.py::TestFilter::test_simple_reject_attr tests/test_filters.py::TestFilter::test_simple_select tests/test_filters.py::TestFilter::test_simple_select_attr tests/test_filters.py::TestFilter::test_sort4 tests/test_filters.py::TestFilter::test_sort5 tests/test_filters.py::TestFilter::test_sort6 tests/test_filters.py::TestFilter::test_sort7 tests/test_filters.py::TestFilter::test_sort8 tests/test_filters.py::TestFilter::test_unique_attribute -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue brief. I’m tracing the async `join` path in the source first, then I’ll patch the smallest possible spot and run the required containerized test slice.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "join\\(",
+  "path": "/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+<details>
+<summary>66 lines</summary>
+
+```
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nativetypes.py:37:        raw = "".join([str(v) for v in values])
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nativetypes.py:60:        return repr("".join([str(v) for v in group]))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:350:    return "".join(words)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:392:        p_str = " ".join(p)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:402:        return "\n\n".join(result)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:404:        "\n".join(f"<p>{markupsafe.escape(x)}</p>" for x in result)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/environment.py:859:                with open(os.path.join(target, filename), "wb") as f:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/lexer.py:146:    f"({'|'.join(re.escape(x) for x in sorted(operators, key=lambda x: -len(x)))})"
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/lexer.py:521:        root_parts_re = "|".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/lexer.py:688:        source = "\n".join(lines)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:77:def markup_join(seq: t.Iterable[t.Any]) -> str:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:84:            return Markup("").join(chain(buf, iterator))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:88:def str_join(seq: t.Iterable[t.Any]) -> str:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py:116:                filename = path.join(self.directory, bucket.key)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py:122:                filename = path.join(self.directory, bucket.key)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py:227:        actual_dir = os.path.join(tmpdir, dirname)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py:258:        return os.path.join(self.directory, self.pattern % (bucket.key,))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py:322:                remove(os.path.join(self.directory, filename))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:60:                path = join(self.path, template)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:202:            filename = posixpath.join(searchpath, *pieces)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:208:            paths_str = ", ".join(repr(p) for p in self.searchpath)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:235:                        os.path.join(dirpath, filename)[len(searchpath) :]
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:333:            template_root = os.path.join(pkgdir, package_path).rstrip(os.sep)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:352:                root = os.path.join(root, package_path)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:372:            posixpath.join(self._template_root, *split_template_path(template))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py:413:                    os.path.join(dirpath, name).replace(os.sep, "/")
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:594:            self.writeline(f"{' = '.join(undefs)} = missing")
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:602:                self.writeline(f"{' = '.join(undefs)} = missing")
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:661:        self.writeline(f"{self.func('macro')}({', '.join(args)}):", node)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:695:        arg_tuple = ", ".join(repr(x.name) for x in macro_ref.node.args)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:713:        items_kv = ", ".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:820:                names_str = ", ".join(map(repr, sorted(public_names)))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:837:        self.writeline("from jinja2.runtime import " + ", ".join(exported_names))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:940:        blocks_kv_str = ", ".join(f"{x!r}: block_{x}" for x in self.blocks)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:942:        debug_kv_str = "&".join(f"{k}={v}" for k, v in self.debug_info)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:1162:                names_kv = ", ".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py:1170:                names_str = ", ".join(map(repr, discarded_names))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/parser.py:100:            currently_looking: str | None = " or ".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/parser.py:128:        self.fail(" ".join(message), lineno)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/parser.py:665:            node = nodes.Const("".join(buf), lineno=lineno)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:173:    return "&".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:310:    rv = " ".join(items)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:335:    return "".join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:580:def sync_do_join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:592:        {{ [1, 2, 3]|join('|') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:602:        {{ users|join(', ', attribute='username') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:612:        return str(d).join(map(str, value))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:631:        return d.join(value)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:634:    return soft_str(d).join(map(soft_str, value))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:638:async def do_join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:644:    return sync_do_join(eval_ctx, await auto_to_list(value), d, attribute)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:801:    rel = " ".join(sorted(rel_parts)) or None
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:859:        rv = (newline + indention).join(s.splitlines())
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:865:            rv += newline + newline.join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:962:    return wrapstring.join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:964:            wrapstring.join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1238:          <li>{{ group.grouper }}: {{ group.list|join(", ") }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1247:          <li>{{ city }}: {{ items|map(attribute="name")|join(", ") }}</li>
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1469:        Users on this page: {{ users|map(attribute='username')|join(', ') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1476:        {{ users|map(attribute="username", default="Anonymous")|join(", ") }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1484:        Users on this page: {{ titles|map('lower')|join(', ') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/exceptions.py:81:            parts_str = ", ".join(map(str, parts))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/exceptions.py:129:        return "\n".join(lines)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nodes.py:249:        args_str = ", ".join(f"{a}={getattr(self, a, None)!r}" for a in self.fields)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nodes.py:279:        return "".join(buf)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nodes.py:904:        return "".join(str(x.as_const(eval_ctx)) for x in self.nodes)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "async.*join|do_join|sync_do_join|async_variant|pass_eval_context|pass_environment",
+  "path": "/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>54 lines</summary>
+
+```
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:45:    :func:`pass_eval_context`. If only ``Context.environment`` is
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:46:    needed, use :func:`pass_environment`.
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:55:def pass_eval_context(f: F) -> F:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:63:    :func:`pass_environment`.
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py:72:def pass_environment(f: F) -> F:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py:9:from .utils import pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py:17:def async_variant(normal_func):  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py:22:        # and functions using pass_eval_context should have the wrapper
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py:66:            wrapper = pass_eval_context(wrapper)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py:68:        wrapper.jinja_async_variant = True  # type: ignore[attr-defined]
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/tests.py:9:from .utils import pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/tests.py:52:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/tests.py:70:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:25:from .utils import pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:272:        :func:`pass_environment`.
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py:695:    @pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/__init__.py:38:from .utils import pass_environment as pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/__init__.py:39:from .utils import pass_eval_context as pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:17:from .async_utils import async_variant
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:25:from .utils import pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:26:from .utils import pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:178:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:259:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:385:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:441:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:474:@async_variant(sync_do_unique)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:506:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:526:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:579:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:580:def sync_do_join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:637:@async_variant(sync_do_join)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:638:async def do_join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:644:    return sync_do_join(eval_ctx, await auto_to_list(value), d, attribute)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:652:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:661:@async_variant(sync_do_first)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:677:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:747:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:875:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:923:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1104:@async_variant(sync_do_slice)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1203:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1287:@async_variant(sync_do_groupby)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1314:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1341:@async_variant(sync_do_sum)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1370:@async_variant(sync_do_list)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1413:@pass_environment
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1526:@async_variant(sync_do_map)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1571:@async_variant(sync_do_select)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1607:@async_variant(sync_do_reject)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1647:@async_variant(sync_do_selectattr)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1685:@async_variant(sync_do_rejectattr)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1695:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1838:    "join": do_join,
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nodes.py:764:            getattr(func, "jinja_async_variant", False) is True
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo**
+
+"src/**/*.py" in /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo
+
+<details>
+<summary>25 matches</summary>
+
+```
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nativetypes.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/visitor.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/idtracking.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/optimizer.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/tests.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/defaults.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/environment.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/lexer.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/runtime.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/_identifier.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/bccache.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/loaders.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/sandbox.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/meta.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/__init__.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/compiler.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/constants.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/parser.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/nodes.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/ext.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/exceptions.py
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/debug.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I found the likely fault line: the async wrapper for `join` exists, but the failing signature mismatch is probably in how it forwards `eval_ctx`, `value`, and `attribute`. I’m reading that path and the async wrapper helper together before patching.
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 560-650)
+
+<details>
+<summary>91 lines</summary>
+
+```
+560.     to use default with variables that evaluate to false you have to
+561.     set the second parameter to `true`:
+562. 
+563.     .. sourcecode:: jinja
+564. 
+565.         {{ ''|default('the string was empty', true) }}
+566. 
+567.     .. versionchanged:: 2.11
+568.        It's now possible to configure the :class:`~jinja2.Environment` with
+569.        :class:`~jinja2.ChainableUndefined` to make the `default` filter work
+570.        on nested elements and attributes that may contain undefined values
+571.        in the chain without getting an :exc:`~jinja2.UndefinedError`.
+572.     """
+573.     if isinstance(value, Undefined) or (boolean and not value):
+574.         return default_value
+575. 
+576.     return value
+577. 
+578. 
+579. @pass_eval_context
+580. def sync_do_join(
+581.     eval_ctx: "EvalContext",
+582.     value: t.Iterable[t.Any],
+583.     d: str = "",
+584.     attribute: str | int | None = None,
+585. ) -> str:
+586.     """Return a string which is the concatenation of the strings in the
+587.     sequence. The separator between elements is an empty string per
+588.     default, you can define it with the optional parameter:
+589. 
+590.     .. sourcecode:: jinja
+591. 
+592.         {{ [1, 2, 3]|join('|') }}
+593.             -> 1|2|3
+594. 
+595.         {{ [1, 2, 3]|join }}
+596.             -> 123
+597. 
+598.     It is also possible to join certain attributes of an object:
+599. 
+600.     .. sourcecode:: jinja
+601. 
+602.         {{ users|join(', ', attribute='username') }}
+603. 
+604.     .. versionadded:: 2.6
+605.        The `attribute` parameter was added.
+606.     """
+607.     if attribute is not None:
+608.         value = map(make_attrgetter(eval_ctx.environment, attribute), value)
+609. 
+610.     # no automatic escaping?  joining is a lot easier then
+611.     if not eval_ctx.autoescape:
+612.         return str(d).join(map(str, value))
+613. 
+614.     # if the delimiter doesn't have an html representation we check
+615.     # if any of the items has.  If yes we do a coercion to Markup
+616.     if not hasattr(d, "__html__"):
+617.         value = list(value)
+618.         do_escape = False
+619. 
+620.         for idx, item in enumerate(value):
+621.             if hasattr(item, "__html__"):
+622.                 do_escape = True
+623.             else:
+624.                 value[idx] = str(item)
+625. 
+626.         if do_escape:
+627.             d = escape(d)
+628.         else:
+629.             d = str(d)
+630. 
+631.         return d.join(value)
+632. 
+633.     # no html involved, to normal joining
+634.     return soft_str(d).join(map(soft_str, value))
+635. 
+636. 
+637. @async_variant(sync_do_join)  # type: ignore
+638. async def do_join(
+639.     eval_ctx: "EvalContext",
+640.     value: t.AsyncIterable[t.Any] | t.Iterable[t.Any],
+641.     d: str = "",
+642.     attribute: str | int | None = None,
+643. ) -> str:
+644.     return sync_do_join(eval_ctx, await auto_to_list(value), d, attribute)
+645. 
+646. 
+647. def do_center(value: str, width: int = 80) -> str:
+648.     """Centers the value in a field of a given width."""
+649.     return soft_str(value).center(width)
+650.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py (lines 1-140)
+
+<details>
+<summary>139 lines</summary>
+
+```
+1. import inspect
+2. import typing as t
+3. from functools import WRAPPER_ASSIGNMENTS
+4. from functools import wraps
+5. 
+6. from markupsafe import Markup
+7. 
+8. from .utils import _PassArg
+9. from .utils import pass_eval_context
+10. 
+11. if t.TYPE_CHECKING:
+12.     import typing_extensions as te
+13. 
+14. V = t.TypeVar("V")
+15. 
+16. 
+17. def async_variant(normal_func):  # type: ignore
+18.     def decorator(async_func):  # type: ignore
+19.         pass_arg = _PassArg.from_obj(normal_func)
+20. 
+21.         # Centralize eval_context management: both undecorated functions
+22.         # and functions using pass_eval_context should have the wrapper
+23.         # handle eval_context injection and stripping, ensuring that the
+24.         # async routing check always has access to the environment via
+25.         # a consistent argument layout.
+26.         need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context
+27. 
+28.         if pass_arg is _PassArg.environment:
+29. 
+30.             def is_async(args: t.Any) -> bool:
+31.                 return t.cast(bool, args[0].is_async)
+32. 
+33.         elif pass_arg is _PassArg.context:
+34. 
+35.             def is_async(args: t.Any) -> bool:
+36.                 return t.cast(bool, args[0].environment.is_async)
+37. 
+38.         else:
+39.             # For eval_context and undecorated functions, the first
+40.             # argument is an EvalContext (injected by the wrapper or
+41.             # the runtime), which provides access to the environment.
+42.             def is_async(args: t.Any) -> bool:
+43.                 return t.cast(bool, args[0].environment.is_async)
+44. 
+45.         # Take the doc and annotations from the sync function, but the
+46.         # name from the async function. Pallets-Sphinx-Themes
+47.         # build_function_directive expects __wrapped__ to point to the
+48.         # sync function.
+49.         async_func_attrs = ("__module__", "__name__", "__qualname__")
+50.         normal_func_attrs = tuple(set(WRAPPER_ASSIGNMENTS).difference(async_func_attrs))
+51. 
+52.         @wraps(normal_func, assigned=normal_func_attrs)
+53.         @wraps(async_func, assigned=async_func_attrs, updated=())
+54.         def wrapper(*args, **kwargs):  # type: ignore
+55.             b = is_async(args)
+56. 
+57.             if need_eval_context:
+58.                 args = args[1:]
+59. 
+60.             if b:
+61.                 return async_func(*args, **kwargs)
+62. 
+63.             return normal_func(*args, **kwargs)
+64. 
+65.         if need_eval_context:
+66.             wrapper = pass_eval_context(wrapper)
+67. 
+68.         wrapper.jinja_async_variant = True  # type: ignore[attr-defined]
+69.         return wrapper
+70. 
+71.     return decorator
+72. 
+73. 
+74. # Primitive types that are known to never be awaitable. Used by
+75. # auto_await to skip the costly inspect.isawaitable() call for the
+76. # most common value types encountered in templates.  Markup is
+77. # included because it is ubiquitous in autoescaped templates and
+78. # is a plain str subclass.
+79. _common_primitives = {
+80.     int,
+81.     float,
+82.     bool,
+83.     str,
+84.     bytes,
+85.     bytearray,
+86.     list,
+87.     dict,
+88.     tuple,
+89.     set,
+90.     frozenset,
+91.     type(None),
+92.     Markup,
+93. }
+94. 
+95. 
+96. async def auto_await(value: t.Union[t.Awaitable["V"], "V"]) -> "V":
+97.     # Avoid a costly call to isawaitable
+98.     if type(value) in _common_primitives:
+99.         return t.cast("V", value)
+100. 
+101.     if inspect.isawaitable(value):
+102.         return await t.cast("t.Awaitable[V]", value)
+103. 
+104.     return value
+105. 
+106. 
+107. class _IteratorToAsyncIterator(t.Generic[V]):
+108.     def __init__(self, iterator: "t.Iterator[V]"):
+109.         self._iterator = iterator
+110. 
+111.     def __aiter__(self) -> "te.Self":
+112.         return self
+113. 
+114.     async def __anext__(self) -> V:
+115.         try:
+116.             return next(self._iterator)
+117.         except StopIteration as e:
+118.             raise StopAsyncIteration(e.value) from e
+119. 
+120. 
+121. def auto_aiter(
+122.     iterable: "t.AsyncIterable[V] | t.Iterable[V]",
+123. ) -> "t.AsyncIterator[V]":
+124.     if hasattr(iterable, "__aiter__"):
+125.         return iterable.__aiter__()
+126.     else:
+127.         return _IteratorToAsyncIterator(iter(iterable))
+128. 
+129. 
+130. async def auto_to_list(
+131.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+132. ) -> list["V"]:
+133.     # Fast path: avoid async iteration overhead for known sequence
+134.     # types that are guaranteed to be synchronous collections.
+135.     if isinstance(value, (list, tuple, set, frozenset)):
+136.         return list(value)
+137. 
+138.     return [x async for x in auto_aiter(value)]
+139.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/utils.py (lines 1-110)
+
+<details>
+<summary>110 lines</summary>
+
+```
+1. import enum
+2. import json
+3. import os
+4. import re
+5. import typing as t
+6. from collections import abc
+7. from collections import deque
+8. from random import choice
+9. from random import randrange
+10. from threading import Lock
+11. from types import CodeType
+12. from urllib.parse import quote_from_bytes
+13. 
+14. import markupsafe
+15. 
+16. if t.TYPE_CHECKING:
+17.     import typing_extensions as te
+18. 
+19. F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+20. 
+21. 
+22. class _MissingType:
+23.     def __repr__(self) -> str:
+24.         return "missing"
+25. 
+26.     def __reduce__(self) -> str:
+27.         return "missing"
+28. 
+29. 
+30. missing: t.Any = _MissingType()
+31. """Special singleton representing missing values for the runtime."""
+32. 
+33. internal_code: t.MutableSet[CodeType] = set()
+34. 
+35. concat = "".join
+36. 
+37. 
+38. def pass_context(f: F) -> F:
+39.     """Pass the :class:`~jinja2.runtime.Context` as the first argument
+40.     to the decorated function when called while rendering a template.
+41. 
+42.     Can be used on functions, filters, and tests.
+43. 
+44.     If only ``Context.eval_context`` is needed, use
+45.     :func:`pass_eval_context`. If only ``Context.environment`` is
+46.     needed, use :func:`pass_environment`.
+47. 
+48.     .. versionadded:: 3.0.0
+49.         Replaces ``contextfunction`` and ``contextfilter``.
+50.     """
+51.     f.jinja_pass_arg = _PassArg.context  # type: ignore
+52.     return f
+53. 
+54. 
+55. def pass_eval_context(f: F) -> F:
+56.     """Pass the :class:`~jinja2.nodes.EvalContext` as the first argument
+57.     to the decorated function when called while rendering a template.
+58.     See :ref:`eval-context`.
+59. 
+60.     Can be used on functions, filters, and tests.
+61. 
+62.     If only ``EvalContext.environment`` is needed, use
+63.     :func:`pass_environment`.
+64. 
+65.     .. versionadded:: 3.0.0
+66.         Replaces ``evalcontextfunction`` and ``evalcontextfilter``.
+67.     """
+68.     f.jinja_pass_arg = _PassArg.eval_context  # type: ignore
+69.     return f
+70. 
+71. 
+72. def pass_environment(f: F) -> F:
+73.     """Pass the :class:`~jinja2.Environment` as the first argument to
+74.     the decorated function when called while rendering a template.
+75. 
+76.     Can be used on functions, filters, and tests.
+77. 
+78.     .. versionadded:: 3.0.0
+79.         Replaces ``environmentfunction`` and ``environmentfilter``.
+80.     """
+81.     f.jinja_pass_arg = _PassArg.environment  # type: ignore
+82.     return f
+83. 
+84. 
+85. class _PassArg(enum.Enum):
+86.     context = enum.auto()
+87.     eval_context = enum.auto()
+88.     environment = enum.auto()
+89. 
+90.     @classmethod
+91.     def from_obj(cls, obj: F) -> t.Optional["_PassArg"]:
+92.         if hasattr(obj, "jinja_pass_arg"):
+93.             return obj.jinja_pass_arg  # type: ignore
+94. 
+95.         return None
+96. 
+97. 
+98. def internalcode(f: F) -> F:
+99.     """Marks the function as internally used"""
+100.     internal_code.add(f.__code__)
+101.     return f
+102. 
+103. 
+104. def is_undefined(obj: t.Any) -> bool:
+105.     """Check if the object passed is undefined.  This does nothing more than
+106.     performing an instance check against :class:`Undefined` but looks nicer.
+107.     This can be used for custom filters or tests that want to react to
+108.     undefined variables.  For example a custom default filter can look like
+109.     this::
+110.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 460-540)
+
+<details>
+<summary>81 lines</summary>
+
+```
+460.     """
+461.     getter = make_attrgetter(
+462.         environment, attribute, postprocess=ignore_case if not case_sensitive else None
+463.     )
+464.     seen = set()
+465. 
+466.     for item in value:
+467.         key = getter(item)
+468. 
+469.         if key not in seen:
+470.             seen.add(key)
+471.             yield item
+472. 
+473. 
+474. @async_variant(sync_do_unique)  # type: ignore
+475. async def do_unique(
+476.     environment: "Environment",
+477.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+478.     case_sensitive: bool = False,
+479.     attribute: str | int | None = None,
+480. ) -> "t.Iterator[V]":
+481.     return sync_do_unique(
+482.         environment, await auto_to_list(value), case_sensitive, attribute
+483.     )
+484. 
+485. 
+486. def _min_or_max(
+487.     environment: "Environment",
+488.     value: "t.Iterable[V]",
+489.     func: "t.Callable[..., V]",
+490.     case_sensitive: bool,
+491.     attribute: str | int | None,
+492. ) -> "V | Undefined":
+493.     it = iter(value)
+494. 
+495.     try:
+496.         first = next(it)
+497.     except StopIteration:
+498.         return environment.undefined("No aggregated item, sequence was empty.")
+499. 
+500.     key_func = make_attrgetter(
+501.         environment, attribute, postprocess=ignore_case if not case_sensitive else None
+502.     )
+503.     return func(chain([first], it), key=key_func)
+504. 
+505. 
+506. @pass_environment
+507. def do_min(
+508.     environment: "Environment",
+509.     value: "t.Iterable[V]",
+510.     case_sensitive: bool = False,
+511.     attribute: str | int | None = None,
+512. ) -> "V | Undefined":
+513.     """Return the smallest item from the sequence.
+514. 
+515.     .. sourcecode:: jinja
+516. 
+517.         {{ [1, 2, 3]|min }}
+518.             -> 1
+519. 
+520.     :param case_sensitive: Treat upper and lower case strings as distinct.
+521.     :param attribute: Get the object with the min value of this attribute.
+522.     """
+523.     return _min_or_max(environment, value, min, case_sensitive, attribute)
+524. 
+525. 
+526. @pass_environment
+527. def do_max(
+528.     environment: "Environment",
+529.     value: "t.Iterable[V]",
+530.     case_sensitive: bool = False,
+531.     attribute: str | int | None = None,
+532. ) -> "V | Undefined":
+533.     """Return the largest item from the sequence.
+534. 
+535.     .. sourcecode:: jinja
+536. 
+537.         {{ [1, 2, 3]|max }}
+538.             -> 3
+539. 
+540.     :param case_sensitive: Treat upper and lower case strings as distinct.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 1270-1360)
+
+<details>
+<summary>91 lines</summary>
+
+```
+1270.         attribute,
+1271.         postprocess=ignore_case if not case_sensitive else None,
+1272.         default=default,
+1273.     )
+1274.     out = [
+1275.         _GroupTuple(key, list(values))
+1276.         for key, values in groupby(sorted(value, key=expr), expr)
+1277.     ]
+1278. 
+1279.     if not case_sensitive:
+1280.         # Return the real key from the first value instead of the lowercase key.
+1281.         output_expr = make_attrgetter(environment, attribute, default=default)
+1282.         out = [_GroupTuple(output_expr(values[0]), values) for _, values in out]
+1283. 
+1284.     return out
+1285. 
+1286. 
+1287. @async_variant(sync_do_groupby)  # type: ignore
+1288. async def do_groupby(
+1289.     environment: "Environment",
+1290.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1291.     attribute: str | int,
+1292.     default: t.Any | None = None,
+1293.     case_sensitive: bool = False,
+1294. ) -> "list[_GroupTuple]":
+1295.     expr = make_attrgetter(
+1296.         environment,
+1297.         attribute,
+1298.         postprocess=ignore_case if not case_sensitive else None,
+1299.         default=default,
+1300.     )
+1301.     out = [
+1302.         _GroupTuple(key, await auto_to_list(values))
+1303.         for key, values in groupby(sorted(await auto_to_list(value), key=expr), expr)
+1304.     ]
+1305. 
+1306.     if not case_sensitive:
+1307.         # Return the real key from the first value instead of the lowercase key.
+1308.         output_expr = make_attrgetter(environment, attribute, default=default)
+1309.         out = [_GroupTuple(output_expr(values[0]), values) for _, values in out]
+1310. 
+1311.     return out
+1312. 
+1313. 
+1314. @pass_environment
+1315. def sync_do_sum(
+1316.     environment: "Environment",
+1317.     iterable: "t.Iterable[V]",
+1318.     attribute: str | int | None = None,
+1319.     start: V = 0,  # type: ignore
+1320. ) -> V:
+1321.     """Returns the sum of a sequence of numbers plus the value of parameter
+1322.     'start' (which defaults to 0).  When the sequence is empty it returns
+1323.     start.
+1324. 
+1325.     It is also possible to sum up only certain attributes:
+1326. 
+1327.     .. sourcecode:: jinja
+1328. 
+1329.         Total: {{ items|sum(attribute='price') }}
+1330. 
+1331.     .. versionchanged:: 2.6
+1332.        The ``attribute`` parameter was added to allow summing up over
+1333.        attributes.  Also the ``start`` parameter was moved on to the right.
+1334.     """
+1335.     if attribute is not None:
+1336.         iterable = map(make_attrgetter(environment, attribute), iterable)
+1337. 
+1338.     return sum(iterable, start)  # type: ignore[no-any-return, call-overload]
+1339. 
+1340. 
+1341. @async_variant(sync_do_sum)  # type: ignore
+1342. async def do_sum(
+1343.     environment: "Environment",
+1344.     iterable: "t.AsyncIterable[V] | t.Iterable[V]",
+1345.     attribute: str | int | None = None,
+1346.     start: V = 0,  # type: ignore
+1347. ) -> V:
+1348.     rv = start
+1349. 
+1350.     if attribute is not None:
+1351.         func = make_attrgetter(environment, attribute)
+1352.     else:
+1353. 
+1354.         def func(x: V) -> V:
+1355.             return x
+1356. 
+1357.     async for item in auto_aiter(iterable):
+1358.         rv += func(item)
+1359. 
+1360.     return rv
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 1510-1705)
+
+<details>
+<summary>196 lines</summary>
+
+```
+1510.     name: str,
+1511.     *args: t.Any,
+1512.     **kwargs: t.Any,
+1513. ) -> t.Iterable[t.Any]: ...
+1514. 
+1515. 
+1516. @typing.overload
+1517. def do_map(
+1518.     context: "Context",
+1519.     value: t.AsyncIterable[t.Any] | t.Iterable[t.Any],
+1520.     *,
+1521.     attribute: str = ...,
+1522.     default: t.Any | None = None,
+1523. ) -> t.Iterable[t.Any]: ...
+1524. 
+1525. 
+1526. @async_variant(sync_do_map)  # type: ignore
+1527. async def do_map(
+1528.     context: "Context",
+1529.     value: t.AsyncIterable[t.Any] | t.Iterable[t.Any],
+1530.     *args: t.Any,
+1531.     **kwargs: t.Any,
+1532. ) -> t.AsyncIterable[t.Any]:
+1533.     if value:
+1534.         func = prepare_map(context, args, kwargs)
+1535. 
+1536.         async for item in auto_aiter(value):
+1537.             yield await auto_await(func(item))
+1538. 
+1539. 
+1540. @pass_context
+1541. def sync_do_select(
+1542.     context: "Context", value: "t.Iterable[V]", *args: t.Any, **kwargs: t.Any
+1543. ) -> "t.Iterator[V]":
+1544.     """Filters a sequence of objects by applying a test to each object,
+1545.     and only selecting the objects with the test succeeding.
+1546. 
+1547.     If no test is specified, each object will be evaluated as a boolean.
+1548. 
+1549.     Example usage:
+1550. 
+1551.     .. sourcecode:: jinja
+1552. 
+1553.         {{ numbers|select("odd") }}
+1554.         {{ numbers|select("odd") }}
+1555.         {{ numbers|select("divisibleby", 3) }}
+1556.         {{ numbers|select("lessthan", 42) }}
+1557.         {{ strings|select("equalto", "mystring") }}
+1558. 
+1559.     Similar to a generator comprehension such as:
+1560. 
+1561.     .. code-block:: python
+1562. 
+1563.         (n for n in numbers if test_odd(n))
+1564.         (n for n in numbers if test_divisibleby(n, 3))
+1565. 
+1566.     .. versionadded:: 2.7
+1567.     """
+1568.     return select_or_reject(context, value, args, kwargs, lambda x: x, False)
+1569. 
+1570. 
+1571. @async_variant(sync_do_select)  # type: ignore
+1572. async def do_select(
+1573.     context: "Context",
+1574.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1575.     *args: t.Any,
+1576.     **kwargs: t.Any,
+1577. ) -> "t.AsyncIterator[V]":
+1578.     return async_select_or_reject(context, value, args, kwargs, lambda x: x, False)
+1579. 
+1580. 
+1581. @pass_context
+1582. def sync_do_reject(
+1583.     context: "Context", value: "t.Iterable[V]", *args: t.Any, **kwargs: t.Any
+1584. ) -> "t.Iterator[V]":
+1585.     """Filters a sequence of objects by applying a test to each object,
+1586.     and rejecting the objects with the test succeeding.
+1587. 
+1588.     If no test is specified, each object will be evaluated as a boolean.
+1589. 
+1590.     Example usage:
+1591. 
+1592.     .. sourcecode:: jinja
+1593. 
+1594.         {{ numbers|reject("odd") }}
+1595. 
+1596.     Similar to a generator comprehension such as:
+1597. 
+1598.     .. code-block:: python
+1599. 
+1600.         (n for n in numbers if not test_odd(n))
+1601. 
+1602.     .. versionadded:: 2.7
+1603.     """
+1604.     return select_or_reject(context, value, args, kwargs, lambda x: not x, False)
+1605. 
+1606. 
+1607. @async_variant(sync_do_reject)  # type: ignore
+1608. async def do_reject(
+1609.     context: "Context",
+1610.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1611.     *args: t.Any,
+1612.     **kwargs: t.Any,
+1613. ) -> "t.AsyncIterator[V]":
+1614.     return async_select_or_reject(context, value, args, kwargs, lambda x: not x, False)
+1615. 
+1616. 
+1617. @pass_context
+1618. def sync_do_selectattr(
+1619.     context: "Context", value: "t.Iterable[V]", *args: t.Any, **kwargs: t.Any
+1620. ) -> "t.Iterator[V]":
+1621.     """Filters a sequence of objects by applying a test to the specified
+1622.     attribute of each object, and only selecting the objects with the
+1623.     test succeeding.
+1624. 
+1625.     If no test is specified, the attribute's value will be evaluated as
+1626.     a boolean.
+1627. 
+1628.     Example usage:
+1629. 
+1630.     .. sourcecode:: jinja
+1631. 
+1632.         {{ users|selectattr("is_active") }}
+1633.         {{ users|selectattr("email", "none") }}
+1634. 
+1635.     Similar to a generator comprehension such as:
+1636. 
+1637.     .. code-block:: python
+1638. 
+1639.         (user for user in users if user.is_active)
+1640.         (user for user in users if test_none(user.email))
+1641. 
+1642.     .. versionadded:: 2.7
+1643.     """
+1644.     return select_or_reject(context, value, args, kwargs, lambda x: x, True)
+1645. 
+1646. 
+1647. @async_variant(sync_do_selectattr)  # type: ignore
+1648. async def do_selectattr(
+1649.     context: "Context",
+1650.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1651.     *args: t.Any,
+1652.     **kwargs: t.Any,
+1653. ) -> "t.AsyncIterator[V]":
+1654.     return async_select_or_reject(context, value, args, kwargs, lambda x: x, True)
+1655. 
+1656. 
+1657. @pass_context
+1658. def sync_do_rejectattr(
+1659.     context: "Context", value: "t.Iterable[V]", *args: t.Any, **kwargs: t.Any
+1660. ) -> "t.Iterator[V]":
+1661.     """Filters a sequence of objects by applying a test to the specified
+1662.     attribute of each object, and rejecting the objects with the test
+1663.     succeeding.
+1664. 
+1665.     If no test is specified, the attribute's value will be evaluated as
+1666.     a boolean.
+1667. 
+1668.     .. sourcecode:: jinja
+1669. 
+1670.         {{ users|rejectattr("is_active") }}
+1671.         {{ users|rejectattr("email", "none") }}
+1672. 
+1673.     Similar to a generator comprehension such as:
+1674. 
+1675.     .. code-block:: python
+1676. 
+1677.         (user for user in users if not user.is_active)
+1678.         (user for user in users if not test_none(user.email))
+1679. 
+1680.     .. versionadded:: 2.7
+1681.     """
+1682.     return select_or_reject(context, value, args, kwargs, lambda x: not x, True)
+1683. 
+1684. 
+1685. @async_variant(sync_do_rejectattr)  # type: ignore
+1686. async def do_rejectattr(
+1687.     context: "Context",
+1688.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1689.     *args: t.Any,
+1690.     **kwargs: t.Any,
+1691. ) -> "t.AsyncIterator[V]":
+1692.     return async_select_or_reject(context, value, args, kwargs, lambda x: not x, True)
+1693. 
+1694. 
+1695. @pass_eval_context
+1696. def do_tojson(
+1697.     eval_ctx: "EvalContext", value: t.Any, indent: int | None = None
+1698. ) -> Markup:
+1699.     """Serialize an object to a string of JSON, and mark it safe to
+1700.     render in HTML. This filter is only for use in HTML documents.
+1701. 
+1702.     The returned string is safe to render in HTML documents and
+1703.     ``<script>`` tags. The exception is in HTML attributes that are
+1704.     double quoted; either use single quotes or the ``|forceescape``
+1705.     filter.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+The new async routing helper is stripping the injected eval context before it calls async variants. Most async filters already match that contract; `do_join` doesn’t, which explains the argument shuffle and the weird `'list' object has no attribute 'environment'` crash. I’m checking whether `join` is the only eval-context async variant before making the patch.
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "@pass_eval_context\\s+def\\s+sync_[\\s\\S]*?@async_variant",
+  "path": "/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py",
+  "output_mode": "content",
+  "multiline": true,
+  "-n": true,
+  "head_limit": 20
+}
+```
+
+</details>
+
+<details>
+<summary>59 lines</summary>
+
+```
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:579:@pass_eval_context
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:580:def sync_do_join(
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:581:    eval_ctx: "EvalContext",
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:582:    value: t.Iterable[t.Any],
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:583:    d: str = "",
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:584:    attribute: str | int | None = None,
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:585:) -> str:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:586:    """Return a string which is the concatenation of the strings in the
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:587:    sequence. The separator between elements is an empty string per
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:588:    default, you can define it with the optional parameter:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:589:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:590:    .. sourcecode:: jinja
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:591:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:592:        {{ [1, 2, 3]|join('|') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:593:            -> 1|2|3
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:594:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:595:        {{ [1, 2, 3]|join }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:596:            -> 123
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:597:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:598:    It is also possible to join certain attributes of an object:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:599:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:600:    .. sourcecode:: jinja
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:601:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:602:        {{ users|join(', ', attribute='username') }}
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:603:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:604:    .. versionadded:: 2.6
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:605:       The `attribute` parameter was added.
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:606:    """
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:607:    if attribute is not None:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:608:        value = map(make_attrgetter(eval_ctx.environment, attribute), value)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:609:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:610:    # no automatic escaping?  joining is a lot easier then
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:611:    if not eval_ctx.autoescape:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:612:        return str(d).join(map(str, value))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:613:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:614:    # if the delimiter doesn't have an html representation we check
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:615:    # if any of the items has.  If yes we do a coercion to Markup
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:616:    if not hasattr(d, "__html__"):
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:617:        value = list(value)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:618:        do_escape = False
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:619:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:620:        for idx, item in enumerate(value):
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:621:            if hasattr(item, "__html__"):
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:622:                do_escape = True
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:623:            else:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:624:                value[idx] = str(item)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:625:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:626:        if do_escape:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:627:            d = escape(d)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:628:        else:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:629:            d = str(d)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:630:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:631:        return d.join(value)
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:632:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:633:    # no html involved, to normal joining
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:634:    return soft_str(d).join(map(soft_str, value))
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:635:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:636:
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:637:@async_variant(sync_do_join)  # type: ignore
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "@async_variant\\(sync_do_[^)]+\\)\\s+async def [^(]+\\(\\s*eval_ctx",
+  "path": "/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "multiline": true,
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 2m 42s</sub>
+
+### ✅ `bash`
+
+**Reproduce async join failure in container**
+
+$ docker exec bugbash-6c49c5e3 bash -lc 'cd /repo && python3 - <<"PY"
+from jinja2 import Environment
+
+env = Environment(enable_async=True)
+tmpl = env.from_string("{{ users|join(\', \\', attribute=\'name\') }}")
+try:
+    print(tmpl.render(users=[{"name":"Alice"},{"name":"Bob"}]))
+except Exception as e:
+    import traceback
+    traceback.print_exc()
+PY'
+
+```
+<command with shellId: 0 is still running after 120 seconds. The command is still running but hasn't produced output yet. It may be waiting for input or still processing. Use read_bash to continue waiting, write_bash if you think it needs input, or stop_bash to stop it.>
+```
+
+
+---
+
+<sub>⏱️ 2m 54s</sub>
+
+### 💬 Copilot
+
+I confirmed `join` is the only async variant built on a `@pass_eval_context` sync filter. That means the safest fix is to restore the wrapper contract for eval-context variants, rather than special-casing `join` itself.
+
+---
+
+<sub>⏱️ 2m 54s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "@async_variant\\(",
+  "path": "/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>12 lines</summary>
+
+```
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:474:@async_variant(sync_do_unique)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:637:@async_variant(sync_do_join)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:661:@async_variant(sync_do_first)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1104:@async_variant(sync_do_slice)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1287:@async_variant(sync_do_groupby)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1341:@async_variant(sync_do_sum)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1370:@async_variant(sync_do_list)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1526:@async_variant(sync_do_map)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1571:@async_variant(sync_do_select)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1607:@async_variant(sync_do_reject)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1647:@async_variant(sync_do_selectattr)  # type: ignore
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py:1685:@async_variant(sync_do_rejectattr)  # type: ignore
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 54s</sub>
+
+### ✅ `stop_bash`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "shellId": "0"
+}
+```
+
+</details>
+
+```
+<command with id: 0 stopped>
+```
+
+
+---
+
+<sub>⏱️ 2m 59s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 650-720)
+
+<details>
+<summary>71 lines</summary>
+
+```
+650. 
+651. 
+652. @pass_environment
+653. def sync_do_first(environment: "Environment", seq: "t.Iterable[V]") -> "V | Undefined":
+654.     """Return the first item of a sequence."""
+655.     try:
+656.         return next(iter(seq))
+657.     except StopIteration:
+658.         return environment.undefined("No first item, sequence was empty.")
+659. 
+660. 
+661. @async_variant(sync_do_first)  # type: ignore
+662. async def do_first(
+663.     environment: "Environment", seq: "t.AsyncIterable[V] | t.Iterable[V]"
+664. ) -> "V | Undefined":
+665.     try:
+666.         # Fast path for known sequence types: avoid async iterator
+667.         # overhead when we can directly index into the collection.
+668.         if isinstance(seq, (list, tuple)):
+669.             if seq:
+670.                 return seq[0]
+671.             return environment.undefined("No first item, sequence was empty.")
+672.         return await auto_aiter(seq).__anext__()
+673.     except StopAsyncIteration:
+674.         return environment.undefined("No first item, sequence was empty.")
+675. 
+676. 
+677. @pass_environment
+678. def do_last(environment: "Environment", seq: "t.Reversible[V]") -> "V | Undefined":
+679.     """Return the last item of a sequence.
+680. 
+681.     Note: Does not work with generators. You may want to explicitly
+682.     convert it to a list:
+683. 
+684.     .. sourcecode:: jinja
+685. 
+686.         {{ data | selectattr('name', '==', 'Jinja') | list | last }}
+687.     """
+688.     try:
+689.         return next(iter(reversed(seq)))
+690.     except StopIteration:
+691.         return environment.undefined("No last item, sequence was empty.")
+692. 
+693. 
+694. # No async do_last, it may not be safe in async mode.
+695. 
+696. 
+697. @pass_context
+698. def do_random(context: "Context", seq: "t.Sequence[V]") -> "V | Undefined":
+699.     """Return a random item from the sequence."""
+700.     try:
+701.         return random.choice(seq)
+702.     except IndexError:
+703.         return context.environment.undefined("No random item, sequence was empty.")
+704. 
+705. 
+706. def do_filesizeformat(value: str | float | int, binary: bool = False) -> str:
+707.     """Format the value like a 'human-readable' file size (i.e. 13 kB,
+708.     4.1 MB, 102 Bytes, etc).  Per default decimal prefixes are used (Mega,
+709.     Giga, etc.), if the second parameter is set to `True` the binary
+710.     prefixes are used (Mebi, Gibi).
+711.     """
+712.     bytes = float(value)
+713.     base = 1024 if binary else 1000
+714.     prefixes = [
+715.         ("KiB" if binary else "kB"),
+716.         ("MiB" if binary else "MB"),
+717.         ("GiB" if binary else "GB"),
+718.         ("TiB" if binary else "TB"),
+719.         ("PiB" if binary else "PB"),
+720.         ("EiB" if binary else "EB"),
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 59s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/filters.py (lines 1088-1385)
+
+<details>
+<summary>298 lines</summary>
+
+```
+1088. 
+1089.     for slice_number in range(slices):
+1090.         start = offset + slice_number * items_per_slice
+1091. 
+1092.         if slice_number < slices_with_extra:
+1093.             offset += 1
+1094. 
+1095.         end = offset + (slice_number + 1) * items_per_slice
+1096.         tmp = seq[start:end]
+1097. 
+1098.         if fill_with is not None and slice_number >= slices_with_extra:
+1099.             tmp.append(fill_with)
+1100. 
+1101.         yield tmp
+1102. 
+1103. 
+1104. @async_variant(sync_do_slice)  # type: ignore
+1105. async def do_slice(
+1106.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1107.     slices: int,
+1108.     fill_with: t.Any | None = None,
+1109. ) -> "t.Iterator[list[V]]":
+1110.     return sync_do_slice(await auto_to_list(value), slices, fill_with)
+1111. 
+1112. 
+1113. def do_batch(
+1114.     value: "t.Iterable[V]", linecount: int, fill_with: "V | None" = None
+1115. ) -> "t.Iterator[list[V]]":
+1116.     """
+1117.     A filter that batches items. It works pretty much like `slice`
+1118.     just the other way round. It returns a list of lists with the
+1119.     given number of items. If you provide a second parameter this
+1120.     is used to fill up missing items. See this example:
+1121. 
+1122.     .. sourcecode:: html+jinja
+1123. 
+1124.         <table>
+1125.         {%- for row in items|batch(3, '&nbsp;') %}
+1126.           <tr>
+1127.           {%- for column in row %}
+1128.             <td>{{ column }}</td>
+1129.           {%- endfor %}
+1130.           </tr>
+1131.         {%- endfor %}
+1132.         </table>
+1133.     """
+1134.     tmp: list[V] = []
+1135. 
+1136.     for item in value:
+1137.         if len(tmp) == linecount:
+1138.             yield tmp
+1139.             tmp = []
+1140. 
+1141.         tmp.append(item)
+1142. 
+1143.     if tmp:
+1144.         if fill_with is not None and len(tmp) < linecount:
+1145.             tmp += [fill_with] * (linecount - len(tmp))
+1146. 
+1147.         yield tmp
+1148. 
+1149. 
+1150. def do_round(
+1151.     value: float,
+1152.     precision: int = 0,
+1153.     method: 'te.Literal["common", "ceil", "floor"]' = "common",
+1154. ) -> float:
+1155.     """Round the number to a given precision. The first
+1156.     parameter specifies the precision (default is ``0``), the
+1157.     second the rounding method:
+1158. 
+1159.     - ``'common'`` rounds either up or down
+1160.     - ``'ceil'`` always rounds up
+1161.     - ``'floor'`` always rounds down
+1162. 
+1163.     If you don't specify a method ``'common'`` is used.
+1164. 
+1165.     .. sourcecode:: jinja
+1166. 
+1167.         {{ 42.55|round }}
+1168.             -> 43.0
+1169.         {{ 42.55|round(1, 'floor') }}
+1170.             -> 42.5
+1171. 
+1172.     Note that even if rounded to 0 precision, a float is returned.  If
+1173.     you need a real integer, pipe it through `int`:
+1174. 
+1175.     .. sourcecode:: jinja
+1176. 
+1177.         {{ 42.55|round|int }}
+1178.             -> 43
+1179.     """
+1180.     if method not in {"common", "ceil", "floor"}:
+1181.         raise FilterArgumentError("method must be common, ceil or floor")
+1182. 
+1183.     if method == "common":
+1184.         return round(value, precision)
+1185. 
+1186.     func = getattr(math, method)
+1187.     return t.cast(float, func(value * (10**precision)) / (10**precision))
+1188. 
+1189. 
+1190. class _GroupTuple(t.NamedTuple):
+1191.     grouper: t.Any
+1192.     list: list[t.Any]
+1193. 
+1194.     # Use the regular tuple repr to hide this subclass if users print
+1195.     # out the value during debugging.
+1196.     def __repr__(self) -> str:
+1197.         return tuple.__repr__(self)
+1198. 
+1199.     def __str__(self) -> str:
+1200.         return tuple.__str__(self)
+1201. 
+1202. 
+1203. @pass_environment
+1204. def sync_do_groupby(
+1205.     environment: "Environment",
+1206.     value: "t.Iterable[V]",
+1207.     attribute: str | int,
+1208.     default: t.Any | None = None,
+1209.     case_sensitive: bool = False,
+1210. ) -> "list[_GroupTuple]":
+1211.     """Group a sequence of objects by an attribute using Python's
+1212.     :func:`itertools.groupby`. The attribute can use dot notation for
+1213.     nested access, like ``"address.city"``. Unlike Python's ``groupby``,
+1214.     the values are sorted first so only one group is returned for each
+1215.     unique value.
+1216. 
+1217.     For example, a list of ``User`` objects with a ``city`` attribute
+1218.     can be rendered in groups. In this example, ``grouper`` refers to
+1219.     the ``city`` value of the group.
+1220. 
+1221.     .. sourcecode:: html+jinja
+1222. 
+1223.         <ul>{% for city, items in users|groupby("city") %}
+1224.           <li>{{ city }}
+1225.             <ul>{% for user in items %}
+1226.               <li>{{ user.name }}
+1227.             {% endfor %}</ul>
+1228.           </li>
+1229.         {% endfor %}</ul>
+1230. 
+1231.     ``groupby`` yields namedtuples of ``(grouper, list)``, which
+1232.     can be used instead of the tuple unpacking above. ``grouper`` is the
+1233.     value of the attribute, and ``list`` is the items with that value.
+1234. 
+1235.     .. sourcecode:: html+jinja
+1236. 
+1237.         <ul>{% for group in users|groupby("city") %}
+1238.           <li>{{ group.grouper }}: {{ group.list|join(", ") }}
+1239.         {% endfor %}</ul>
+1240. 
+1241.     You can specify a ``default`` value to use if an object in the list
+1242.     does not have the given attribute.
+1243. 
+1244.     .. sourcecode:: jinja
+1245. 
+1246.         <ul>{% for city, items in users|groupby("city", default="NY") %}
+1247.           <li>{{ city }}: {{ items|map(attribute="name")|join(", ") }}</li>
+1248.         {% endfor %}</ul>
+1249. 
+1250.     Like the :func:`~jinja-filters.sort` filter, sorting and grouping is
+1251.     case-insensitive by default. The ``key`` for each group will have
+1252.     the case of the first item in that group of values. For example, if
+1253.     a list of users has cities ``["CA", "NY", "ca"]``, the "CA" group
+1254.     will have two values. This can be disabled by passing
+1255.     ``case_sensitive=True``.
+1256. 
+1257.     .. versionchanged:: 3.1
+1258.         Added the ``case_sensitive`` parameter. Sorting and grouping is
+1259.         case-insensitive by default, matching other filters that do
+1260.         comparisons.
+1261. 
+1262.     .. versionchanged:: 3.0
+1263.         Added the ``default`` parameter.
+1264. 
+1265.     .. versionchanged:: 2.6
+1266.         The attribute supports dot notation for nested access.
+1267.     """
+1268.     expr = make_attrgetter(
+1269.         environment,
+1270.         attribute,
+1271.         postprocess=ignore_case if not case_sensitive else None,
+1272.         default=default,
+1273.     )
+1274.     out = [
+1275.         _GroupTuple(key, list(values))
+1276.         for key, values in groupby(sorted(value, key=expr), expr)
+1277.     ]
+1278. 
+1279.     if not case_sensitive:
+1280.         # Return the real key from the first value instead of the lowercase key.
+1281.         output_expr = make_attrgetter(environment, attribute, default=default)
+1282.         out = [_GroupTuple(output_expr(values[0]), values) for _, values in out]
+1283. 
+1284.     return out
+1285. 
+1286. 
+1287. @async_variant(sync_do_groupby)  # type: ignore
+1288. async def do_groupby(
+1289.     environment: "Environment",
+1290.     value: "t.AsyncIterable[V] | t.Iterable[V]",
+1291.     attribute: str | int,
+1292.     default: t.Any | None = None,
+1293.     case_sensitive: bool = False,
+1294. ) -> "list[_GroupTuple]":
+1295.     expr = make_attrgetter(
+1296.         environment,
+1297.         attribute,
+1298.         postprocess=ignore_case if not case_sensitive else None,
+1299.         default=default,
+1300.     )
+1301.     out = [
+1302.         _GroupTuple(key, await auto_to_list(values))
+1303.         for key, values in groupby(sorted(await auto_to_list(value), key=expr), expr)
+1304.     ]
+1305. 
+1306.     if not case_sensitive:
+1307.         # Return the real key from the first value instead of the lowercase key.
+1308.         output_expr = make_attrgetter(environment, attribute, default=default)
+1309.         out = [_GroupTuple(output_expr(values[0]), values) for _, values in out]
+1310. 
+1311.     return out
+1312. 
+1313. 
+1314. @pass_environment
+1315. def sync_do_sum(
+1316.     environment: "Environment",
+1317.     iterable: "t.Iterable[V]",
+1318.     attribute: str | int | None = None,
+1319.     start: V = 0,  # type: ignore
+1320. ) -> V:
+1321.     """Returns the sum of a sequence of numbers plus the value of parameter
+1322.     'start' (which defaults to 0).  When the sequence is empty it returns
+1323.     start.
+1324. 
+1325.     It is also possible to sum up only certain attributes:
+1326. 
+1327.     .. sourcecode:: jinja
+1328. 
+1329.         Total: {{ items|sum(attribute='price') }}
+1330. 
+1331.     .. versionchanged:: 2.6
+1332.        The ``attribute`` parameter was added to allow summing up over
+1333.        attributes.  Also the ``start`` parameter was moved on to the right.
+1334.     """
+1335.     if attribute is not None:
+1336.         iterable = map(make_attrgetter(environment, attribute), iterable)
+1337. 
+1338.     return sum(iterable, start)  # type: ignore[no-any-return, call-overload]
+1339. 
+1340. 
+1341. @async_variant(sync_do_sum)  # type: ignore
+1342. async def do_sum(
+1343.     environment: "Environment",
+1344.     iterable: "t.AsyncIterable[V] | t.Iterable[V]",
+1345.     attribute: str | int | None = None,
+1346.     start: V = 0,  # type: ignore
+1347. ) -> V:
+1348.     rv = start
+1349. 
+1350.     if attribute is not None:
+1351.         func = make_attrgetter(environment, attribute)
+1352.     else:
+1353. 
+1354.         def func(x: V) -> V:
+1355.             return x
+1356. 
+1357.     async for item in auto_aiter(iterable):
+1358.         rv += func(item)
+1359. 
+1360.     return rv
+1361. 
+1362. 
+1363. def sync_do_list(value: "t.Iterable[V]") -> "list[V]":
+1364.     """Convert the value into a list.  If it was a string the returned list
+1365.     will be a list of characters.
+1366.     """
+1367.     return list(value)
+1368. 
+1369. 
+1370. @async_variant(sync_do_list)  # type: ignore
+1371. async def do_list(value: "t.AsyncIterable[V] | t.Iterable[V]") -> "list[V]":
+1372.     return await auto_to_list(value)
+1373. 
+1374. 
+1375. def do_mark_safe(value: str) -> Markup:
+1376.     """Mark the value as safe which means that in an environment with automatic
+1377.     escaping enabled this variable will not be escaped.
+1378.     """
+1379.     return Markup(value)
+1380. 
+1381. 
+1382. def do_mark_unsafe(value: str) -> str:
+1383.     """Mark a value as unsafe.  This is the reverse operation for :func:`safe`."""
+1384.     return str(value)
+1385.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 11s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to one helper change in `async_utils.py`: eval-context filters should still receive `eval_ctx`, while truly undecorated filters need the wrapper to inject and strip it. That keeps the recent async-routing cleanup intact without touching unrelated filter code.
+
+---
+
+<sub>⏱️ 3m 11s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py\n@@\n-        # Centralize eval_context management: both undecorated functions\n-        # and functions using pass_eval_context should have the wrapper\n-        # handle eval_context injection and stripping, ensuring that the\n-        # async routing check always has access to the environment via\n-        # a consistent argument layout.\n-        need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context\n+        # Undecorated filters don't receive the eval context from the\n+        # runtime, so inject it on the wrapper and strip it back off\n+        # before calling the sync or async implementation. Filters that\n+        # already use pass_eval_context must keep receiving it directly.\n+        need_eval_context = pass_arg is None\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo/src/jinja2/async_utils.py
+```
+
+
+---
+
+<sub>⏱️ 3m 29s</sub>
+
+### ✅ `bash`
+
+**Run repro and required pytest slice in deps container**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 - <<'PY'
+from jinja2 import Environment
+
+env = Environment(enable_async=True)
+tmpl = env.from_string("{{ users|join(', ', attribute='name') }}")
+print(tmpl.render(users=[{"name": "Alice"}, {"name": "Bob"}]))
+PY
+
+docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_async_filters.py::'test_attribute_map[<lambda>0]' tests/test_async_filters.py::'test_attribute_map[<lambda>1]' tests/test_async_filters.py::'test_bool_reject[<lambda>0]' tests/test_async_filters.py::'test_bool_reject[<lambda>1]' tests/test_async_filters.py::'test_bool_select[<lambda>0]' tests/test_async_filters.py::'test_bool_select[<lambda>1]' tests/test_async_filters.py::'test_groupby_case[False-a: 1, 3
+b: 2
+]' tests/test_async_filters.py::'test_groupby_case[True-A: 3
+a: 1
+b: 2
+]' tests/test_async_filters.py::'test_join_attribute[<lambda>0]' tests/test_async_filters.py::'test_join_attribute[<lambda>1]' tests/test_async_filters.py::'test_join_env_int[<lambda>0]' tests/test_async_filters.py::'test_join_env_int[<lambda>1]' tests/test_async_filters.py::'test_join_string_list[<lambda>0]' tests/test_async_filters.py::'test_join_string_list[<lambda>1]' tests/test_async_filters.py::'test_simple_reject[<lambda>0]' tests/test_async_filters.py::'test_simple_reject[<lambda>1]' tests/test_async_filters.py::'test_simple_select[<lambda>0]' tests/test_async_filters.py::'test_simple_select[<lambda>1]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>0]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>1]' tests/test_core_tags.py::TestMacros::test_varargs tests/test_ext.py::TestExtensions::test_do tests/test_filters.py::TestFilter::test_attribute_map tests/test_filters.py::TestFilter::test_bool_reject tests/test_filters.py::TestFilter::test_bool_select tests/test_filters.py::TestFilter::test_func_reject_attr tests/test_filters.py::TestFilter::test_func_select_attr tests/test_filters.py::'TestFilter::test_groupby_case[False-a: 1, 3
+b: 2
+]' tests/test_filters.py::'TestFilter::test_groupby_case[True-A: 3
+a: 1
+b: 2
+]' tests/test_filters.py::TestFilter::test_groupby_default tests/test_filters.py::TestFilter::test_join tests/test_filters.py::TestFilter::test_join_attribute tests/test_filters.py::TestFilter::test_map_default tests/test_filters.py::TestFilter::test_reverse tests/test_filters.py::TestFilter::test_simple_reject tests/test_filters.py::TestFilter::test_simple_reject_attr tests/test_filters.py::TestFilter::test_simple_select tests/test_filters.py::TestFilter::test_simple_select_attr tests/test_filters.py::TestFilter::test_sort4 tests/test_filters.py::TestFilter::test_sort5 tests/test_filters.py::TestFilter::test_sort6 tests/test_filters.py::TestFilter::test_sort7 tests/test_filters.py::TestFilter::test_sort8 tests/test_filters.py::TestFilter::test_unique_attribute -xvs
+
+<details>
+<summary>5 lines</summary>
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 36s</sub>
+
+### 💬 Copilot
+
+The patch is in place. The first validation attempt tripped on container invocation, so I’m checking the runtime’s `DEPS_IMAGE` value and then rerunning the exact required test slice in the right container.
+
+---
+
+<sub>⏱️ 3m 37s</sub>
+
+### ✅ `bash`
+
+**Inspect DEPS_IMAGE and working directory**
+
+$ printf 'DEPS_IMAGE=%s\nPWD=%s\n' "$DEPS_IMAGE" "$PWD"
+
+```
+DEPS_IMAGE=
+PWD=/tmp/bugbash_gen-case__jinja__async-eval-context-routing__api-contract__53c46090_gpt-5.4_524jk30p/repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 3m 37s</sub>
+
+### ✅ `bash`
+
+**List running docker containers**
+
+$ docker ps --format '{{.Names}} {{.Image}}' | sed -n '1,10p'
+
+```
+bugbash-a5968b71 bugbash-deps-pallets__jinja:latest
+bugbash-6970b5b3 bugbash-deps-pallets__jinja:latest
+bugbash-6c49c5e3 bugbash-deps-pallets__jinja:latest
+bugbash-4deb026d bugbash-deps-pallets__jinja:latest
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 3m 55s</sub>
+
+### ✅ `bash`
+
+**Run repro and required pytest slice in deps image**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pallets__jinja:latest python3 - <<'PY'
+from jinja2 import Environment
+
+env = Environment(enable_async=True)
+tmpl = env.from_string("{{ users|join(', ', attribute='name') }}")
+print(tmpl.render(users=[{"name": "Alice"}, {"name": "Bob"}]))
+PY
+
+docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pallets__jinja:latest python3 -m pytest tests/test_async_filters.py::'test_attribute_map[<lambda>0]' tests/test_async_filters.py::'test_attribute_map[<lambda>1]' tests/test_async_filters.py::'test_bool_reject[<lambda>0]' tests/test_async_filters.py::'test_bool_reject[<lambda>1]' tests/test_async_filters.py::'test_bool_select[<lambda>0]' tests/test_async_filters.py::'test_bool_select[<lambda>1]' tests/test_async_filters.py::'test_groupby_case[False-a: 1, 3
+b: 2
+]' tests/test_async_filters.py::'test_groupby_case[True-A: 3
+a: 1
+b: 2
+]' tests/test_async_filters.py::'test_join_attribute[<lambda>0]' tests/test_async_filters.py::'test_join_attribute[<lambda>1]' tests/test_async_filters.py::'test_join_env_int[<lambda>0]' tests/test_async_filters.py::'test_join_env_int[<lambda>1]' tests/test_async_filters.py::'test_join_string_list[<lambda>0]' tests/test_async_filters.py::'test_join_string_list[<lambda>1]' tests/test_async_filters.py::'test_simple_reject[<lambda>0]' tests/test_async_filters.py::'test_simple_reject[<lambda>1]' tests/test_async_filters.py::'test_simple_select[<lambda>0]' tests/test_async_filters.py::'test_simple_select[<lambda>1]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>0]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>1]' tests/test_core_tags.py::TestMacros::test_varargs tests/test_ext.py::TestExtensions::test_do tests/test_filters.py::TestFilter::test_attribute_map tests/test_filters.py::TestFilter::test_bool_reject tests/test_filters.py::TestFilter::test_bool_select tests/test_filters.py::TestFilter::test_func_reject_attr tests/test_filters.py::TestFilter::test_func_select_attr tests/test_filters.py::'TestFilter::test_groupby_case[False-a: 1, 3
+b: 2
+]' tests/test_filters.py::'TestFilter::test_groupby_case[True-A: 3
+a: 1
+b: 2
+]' tests/test_filters.py::TestFilter::test_groupby_default tests/test_filters.py::TestFilter::test_join tests/test_filters.py::TestFilter::test_join_attribute tests/test_filters.py::TestFilter::test_map_default tests/test_filters.py::TestFilter::test_reverse tests/test_filters.py::TestFilter::test_simple_reject tests/test_filters.py::TestFilter::test_simple_reject_attr tests/test_filters.py::TestFilter::test_simple_select tests/test_filters.py::TestFilter::test_simple_select_attr tests/test_filters.py::TestFilter::test_sort4 tests/test_filters.py::TestFilter::test_sort5 tests/test_filters.py::TestFilter::test_sort6 tests/test_filters.py::TestFilter::test_sort7 tests/test_filters.py::TestFilter::test_sort8 tests/test_filters.py::TestFilter::test_unique_attribute -xvs
+
+<details>
+<summary>27 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 40 items
+
+============================ no tests ran in 0.30s =============================
+ERROR: not found: /repo/tests/test_async_filters.py::test_groupby_case[False-a: 1, 3
+b: 2
+]
+(no match in any of [<Module test_async_filters.py>])
+
+ERROR: not found: /repo/tests/test_async_filters.py::test_groupby_case[True-A: 3
+a: 1
+b: 2
+]
+(no match in any of [<Module test_async_filters.py>])
+
+ERROR: not found: /repo/tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3
+b: 2
+]
+(no match in any of [<Class TestFilter>])
+
+ERROR: not found: /repo/tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3
+a: 1
+b: 2
+]
+(no match in any of [<Class TestFilter>])
+<exited with exit code 4>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 5s</sub>
+
+### 💬 Copilot
+
+The code fix looks right; the remaining issue is just reproducing pytest’s parameterized node IDs for the `groupby_case` cases. I’m querying the collected test IDs from the container and then rerunning the full required slice with the exact names pytest expects.
+
+---
+
+<sub>⏱️ 4m 9s</sub>
+
+### ✅ `bash`
+
+**Check repro and collect exact groupby nodeids**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pallets__jinja:latest python3 - <<'PY'
+from jinja2 import Environment
+
+env = Environment(enable_async=True)
+tmpl = env.from_string("{{ users|join(', ', attribute='name') }}")
+print(tmpl.render(users=[{"name": "Alice"}, {"name": "Bob"}]))
+PY
+
+docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pallets__jinja:latest python3 -m pytest --collect-only -q tests/test_async_filters.py tests/test_filters.py | grep 'groupby_case'
+
+```
+tests/test_async_filters.py::test_groupby_case[False-a: 1, 3\nb: 2\n]
+tests/test_async_filters.py::test_groupby_case[True-A: 3\na: 1\nb: 2\n]
+tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n]
+tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n]
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 4m 28s</sub>
+
+### ✅ `bash`
+
+**Run required pytest slice in deps image**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pallets__jinja:latest python3 -m pytest tests/test_async_filters.py::'test_attribute_map[<lambda>0]' tests/test_async_filters.py::'test_attribute_map[<lambda>1]' tests/test_async_filters.py::'test_bool_reject[<lambda>0]' tests/test_async_filters.py::'test_bool_reject[<lambda>1]' tests/test_async_filters.py::'test_bool_select[<lambda>0]' tests/test_async_filters.py::'test_bool_select[<lambda>1]' tests/test_async_filters.py::'test_groupby_case[False-a: 1, 3\nb: 2\n]' tests/test_async_filters.py::'test_groupby_case[True-A: 3\na: 1\nb: 2\n]' tests/test_async_filters.py::'test_join_attribute[<lambda>0]' tests/test_async_filters.py::'test_join_attribute[<lambda>1]' tests/test_async_filters.py::'test_join_env_int[<lambda>0]' tests/test_async_filters.py::'test_join_env_int[<lambda>1]' tests/test_async_filters.py::'test_join_string_list[<lambda>0]' tests/test_async_filters.py::'test_join_string_list[<lambda>1]' tests/test_async_filters.py::'test_simple_reject[<lambda>0]' tests/test_async_filters.py::'test_simple_reject[<lambda>1]' tests/test_async_filters.py::'test_simple_select[<lambda>0]' tests/test_async_filters.py::'test_simple_select[<lambda>1]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>0]' tests/test_async_filters.py::'test_simple_select_attr[<lambda>1]' tests/test_core_tags.py::TestMacros::test_varargs tests/test_ext.py::TestExtensions::test_do tests/test_filters.py::TestFilter::test_attribute_map tests/test_filters.py::TestFilter::test_bool_reject tests/test_filters.py::TestFilter::test_bool_select tests/test_filters.py::TestFilter::test_func_reject_attr tests/test_filters.py::TestFilter::test_func_select_attr tests/test_filters.py::'TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n]' tests/test_filters.py::'TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n]' tests/test_filters.py::TestFilter::test_groupby_default tests/test_filters.py::TestFilter::test_join tests/test_filters.py::TestFilter::test_join_attribute tests/test_filters.py::TestFilter::test_map_default tests/test_filters.py::TestFilter::test_reverse tests/test_filters.py::TestFilter::test_simple_reject tests/test_filters.py::TestFilter::test_simple_reject_attr tests/test_filters.py::TestFilter::test_simple_select tests/test_filters.py::TestFilter::test_simple_select_attr tests/test_filters.py::TestFilter::test_sort4 tests/test_filters.py::TestFilter::test_sort5 tests/test_filters.py::TestFilter::test_sort6 tests/test_filters.py::TestFilter::test_sort7 tests/test_filters.py::TestFilter::test_sort8 tests/test_filters.py::TestFilter::test_unique_attribute -xvs
+
+<details>
+<summary>53 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 44 items
+
+tests/test_async_filters.py::test_attribute_map[<lambda>0] PASSED
+tests/test_async_filters.py::test_attribute_map[<lambda>1] PASSED
+tests/test_async_filters.py::test_bool_reject[<lambda>0] PASSED
+tests/test_async_filters.py::test_bool_reject[<lambda>1] PASSED
+tests/test_async_filters.py::test_bool_select[<lambda>0] PASSED
+tests/test_async_filters.py::test_bool_select[<lambda>1] PASSED
+tests/test_async_filters.py::test_groupby_case[False-a: 1, 3\nb: 2\n] PASSED
+tests/test_async_filters.py::test_groupby_case[True-A: 3\na: 1\nb: 2\n] PASSED
+tests/test_async_filters.py::test_join_attribute[<lambda>0] PASSED
+tests/test_async_filters.py::test_join_attribute[<lambda>1] PASSED
+tests/test_async_filters.py::test_join_env_int[<lambda>0] PASSED
+tests/test_async_filters.py::test_join_env_int[<lambda>1] PASSED
+tests/test_async_filters.py::test_join_string_list[<lambda>0] PASSED
+tests/test_async_filters.py::test_join_string_list[<lambda>1] PASSED
+tests/test_async_filters.py::test_simple_reject[<lambda>0] PASSED
+tests/test_async_filters.py::test_simple_reject[<lambda>1] PASSED
+tests/test_async_filters.py::test_simple_select[<lambda>0] PASSED
+tests/test_async_filters.py::test_simple_select[<lambda>1] PASSED
+tests/test_async_filters.py::test_simple_select_attr[<lambda>0] PASSED
+tests/test_async_filters.py::test_simple_select_attr[<lambda>1] PASSED
+tests/test_core_tags.py::TestMacros::test_varargs PASSED
+tests/test_ext.py::TestExtensions::test_do PASSED
+tests/test_filters.py::TestFilter::test_attribute_map PASSED
+tests/test_filters.py::TestFilter::test_bool_reject PASSED
+tests/test_filters.py::TestFilter::test_bool_select PASSED
+tests/test_filters.py::TestFilter::test_func_reject_attr PASSED
+tests/test_filters.py::TestFilter::test_func_select_attr PASSED
+tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n] PASSED
+tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n] PASSED
+tests/test_filters.py::TestFilter::test_groupby_default PASSED
+tests/test_filters.py::TestFilter::test_join PASSED
+tests/test_filters.py::TestFilter::test_join_attribute PASSED
+tests/test_filters.py::TestFilter::test_map_default PASSED
+tests/test_filters.py::TestFilter::test_reverse PASSED
+tests/test_filters.py::TestFilter::test_simple_reject PASSED
+tests/test_filters.py::TestFilter::test_simple_reject_attr PASSED
+tests/test_filters.py::TestFilter::test_simple_select PASSED
+tests/test_filters.py::TestFilter::test_simple_select_attr PASSED
+tests/test_filters.py::TestFilter::test_sort4 PASSED
+tests/test_filters.py::TestFilter::test_sort5 PASSED
+tests/test_filters.py::TestFilter::test_sort6 PASSED
+tests/test_filters.py::TestFilter::test_sort7 PASSED
+tests/test_filters.py::TestFilter::test_sort8 PASSED
+tests/test_filters.py::TestFilter::test_unique_attribute PASSED
+
+============================== 44 passed in 0.16s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 33s</sub>
+
+### 💬 Copilot
+
+The targeted container test slice is green. I’m grabbing the final diff now so the handoff is complete and precise.
+
+---
+
+<sub>⏱️ 4m 33s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ git --no-pager diff -- src/jinja2/async_utils.py
+
+<details>
+<summary>20 lines</summary>
+
+```diff
+diff --git a/src/jinja2/async_utils.py b/src/jinja2/async_utils.py
+index b33edb6..18346af 100644
+--- a/src/jinja2/async_utils.py
++++ b/src/jinja2/async_utils.py
+@@ -18,12 +18,11 @@ def async_variant(normal_func):  # type: ignore
+     def decorator(async_func):  # type: ignore
+         pass_arg = _PassArg.from_obj(normal_func)
+ 
+-        # Centralize eval_context management: both undecorated functions
+-        # and functions using pass_eval_context should have the wrapper
+-        # handle eval_context injection and stripping, ensuring that the
+-        # async routing check always has access to the environment via
+-        # a consistent argument layout.
+-        need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context
++        # Undecorated filters don't receive the eval context from the
++        # runtime, so inject it on the wrapper and strip it back off
++        # before calling the sync or async implementation. Filters that
++        # already use pass_eval_context must keep receiving it directly.
++        need_eval_context = pass_arg is None
+ 
+         if pass_arg is _PassArg.environment:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 42s</sub>
+
+### 💬 Copilot
+
+Fixed the async `join(..., attribute=...)` regression in `src/jinja2/async_utils.py`.
+
+The root cause was the new `async_variant` wrapper stripping `EvalContext` for filters already decorated with `@pass_eval_context`, which shifted `do_join`’s arguments in async mode and made the iterable get treated like the eval context. I changed the wrapper to only inject-and-strip eval context for **undecorated** filters; `@pass_eval_context` filters now keep receiving `eval_ctx` directly, which restores async `join` with `attribute` without affecting the other async filter variants.
+
+```diff
+diff --git a/src/jinja2/async_utils.py b/src/jinja2/async_utils.py
+index b33edb6..18346af 100644
+--- a/src/jinja2/async_utils.py
++++ b/src/jinja2/async_utils.py
+@@ -18,12 +18,11 @@ def async_variant(normal_func):  # type: ignore
+     def decorator(async_func):  # type: ignore
+         pass_arg = _PassArg.from_obj(normal_func)
+ 
+-        # Centralize eval_context management: both undecorated functions
+-        # and functions using pass_eval_context should have the wrapper
+-        # handle eval_context injection and stripping, ensuring that the
+-        # async routing check always has access to the environment via
+-        # a consistent argument layout.
+-        need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context
++        # Undecorated filters don't receive the eval context from the
++        # runtime, so inject it on the wrapper and strip it back off
++        # before calling the sync or async implementation. Filters that
++        # already use pass_eval_context must keep receiving it directly.
++        need_eval_context = pass_arg is None
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

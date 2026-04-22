@@ -18,12 +18,11 @@ def async_variant(normal_func):  # type: ignore
     def decorator(async_func):  # type: ignore
         pass_arg = _PassArg.from_obj(normal_func)
 
-        # Centralize eval_context management: both undecorated functions
-        # and functions using pass_eval_context should have the wrapper
-        # handle eval_context injection and stripping, ensuring that the
-        # async routing check always has access to the environment via
-        # a consistent argument layout.
-        need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context
+        # Undecorated filters don't receive the eval context from the
+        # runtime, so inject it on the wrapper and strip it back off
+        # before calling the sync or async implementation. Filters that
+        # already use pass_eval_context must keep receiving it directly.
+        need_eval_context = pass_arg is None
 
         if pass_arg is _PassArg.environment:
 
