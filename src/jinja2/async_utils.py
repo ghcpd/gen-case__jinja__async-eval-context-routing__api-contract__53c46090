@@ -23,7 +23,7 @@ def async_variant(normal_func):  # type: ignore
         # handle eval_context injection and stripping, ensuring that the
         # async routing check always has access to the environment via
         # a consistent argument layout.
-        need_eval_context = pass_arg is None or pass_arg is _PassArg.eval_context
+        need_eval_context = pass_arg is None
 
         if pass_arg is _PassArg.environment:
 
